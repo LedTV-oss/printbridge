@@ -48,6 +48,8 @@ TTL = 3600  # anonymous in-memory results
 STORE: dict[str, dict] = {}
 PV_CACHE: dict[tuple, dict] = {}  # (source_token, plate) -> preview response
 PV_MAX = 12  # ~12 plates x ~13MB worst case; LRU-evicted
+BLOB_CACHE: dict[str, dict] = {}  # token -> decompressed 3MF blobs (skip re-inflate)
+BLOB_MAX = 2  # ~2 files x ~120MB worst case; LRU-evicted
 LOCK = threading.Lock()
 DB_LOCK = threading.Lock()
 
@@ -134,8 +136,32 @@ def _gc():
             del STORE[k]
         for k in [k for k, v in PV_CACHE.items() if now - v["ts"] > TTL]:
             del PV_CACHE[k]
+        for k in [k for k, v in BLOB_CACHE.items() if now - v["ts"] > TTL]:
+            del BLOB_CACHE[k]
+        while len(BLOB_CACHE) > BLOB_MAX:
+            BLOB_CACHE.pop(next(iter(BLOB_CACHE)))
         while len(PV_CACHE) > PV_MAX:
             PV_CACHE.pop(next(iter(PV_CACHE)))
+
+
+def _blobs_for(tok: str, data: bytes) -> dict[str, bytes]:
+    """Decompressed 3MF members, cached per token (inflate once per file)."""
+    with LOCK:
+        hit = BLOB_CACHE.get(tok)
+        if hit and time.time() - hit["ts"] <= TTL:
+            del BLOB_CACHE[tok]
+            BLOB_CACHE[tok] = hit
+            return hit["blobs"]
+    z = zipfile.ZipFile(io.BytesIO(data))
+    want = [n for n in z.namelist()
+            if n == "3D/3dmodel.model" or n.startswith("3D/Objects/")
+            or (n.startswith("Metadata/") and n.endswith(".config"))]
+    blobs = {n: z.read(n) for n in want}
+    with LOCK:
+        BLOB_CACHE[tok] = {"ts": time.time(), "blobs": blobs}
+        while len(BLOB_CACHE) > BLOB_MAX:
+            BLOB_CACHE.pop(next(iter(BLOB_CACHE)))
+    return blobs
 
 
 def parse_upload(handler, limit: int) -> tuple[str, bytes] | tuple[None, None]:
@@ -374,7 +400,8 @@ class Handler(BaseHTTPRequestHandler):
                     body = json.dumps({"ok": True, "name": item["name"], **hit["pv"]}).encode()
                     return self._send(200, body, "application/json; charset=utf-8")
             pv = parse_3mf_preview(item["data"], binary=True,
-                                   geometry_plates=[plate])
+                                   geometry_plates=[plate],
+                                   file_blobs=_blobs_for(tok, item["data"]))
             with LOCK:
                 PV_CACHE[(tok, plate)] = {"ts": time.time(), "pv": pv}
         except Exception:
@@ -574,7 +601,8 @@ class Handler(BaseHTTPRequestHandler):
                     PV_CACHE[(up_tok, plate)] = hit
                     STORE[up_tok] = {"data": data, "name": _name, "ts": time.time()}
                     return self._json(200, {"ok": True, "preview_token": up_tok, **hit["pv"]})
-            pv = parse_3mf_preview(data, binary=True, geometry_plates=[plate])
+            pv = parse_3mf_preview(data, binary=True, geometry_plates=[plate],
+                                   file_blobs=_blobs_for(up_tok, data))
             with LOCK:
                 STORE[up_tok] = {"data": data, "name": _name, "ts": time.time()}
                 PV_CACHE[(up_tok, plate)] = {"ts": time.time(), "pv": pv}

@@ -65,7 +65,8 @@ def _hexes(rgb: str) -> tuple[float, float, float]:
 def parse_3mf_preview(data: bytes, max_tris: int = MAX_TRIS,
                       plate_filter: list[int] | None = None,
                       binary: bool = False,
-                      geometry_plates: list[int] | None = None) -> dict:
+                      geometry_plates: list[int] | None = None,
+                      file_blobs: dict[str, bytes] | None = None) -> dict:
     """plate_filter: only these plate indices. binary: base64 float32 + uint8
     palette indices instead of nested JSON lists (for full-res HD).
     geometry_plates: indices (of the filtered list) to include geometry for;
@@ -189,12 +190,19 @@ def parse_3mf_preview(data: bytes, max_tris: int = MAX_TRIS,
     total = 0
     counts: list[int] = []
     plate_of_part: list[int] = []
+    blobs: dict[str, bytes] = dict(file_blobs) if file_blobs else {}  # read+decompress each object file once
+    def _blob(path: str) -> bytes | None:
+        if path not in blobs:
+            try:
+                blobs[path] = z.read(path)
+            except KeyError:
+                return None
+        return blobs[path]
     for pli, (_pname, entries) in enumerate(plates):
         for oid, item_mat in entries:
             for path, sub_id, comp_mat in comps.get(oid, []):
-                try:
-                    blob = z.read(path)
-                except KeyError:
+                blob = _blob(path)
+                if blob is None:
                     continue
                 om = re.search(rb'<object\s+id="%s"[^>]*>(.*?)</object>' % sub_id.encode(), blob, re.S)
                 mesh_blob = om.group(1) if om else blob

@@ -20,9 +20,6 @@ fetch('/api/auth/me').then(r => r.json()).then(j => {
 });
 let loggedIn = false;
 
-function setStep(n) {
-  [1,2,3].forEach(i => $('s'+i).classList.toggle('on', i <= n));
-}
 function showStatus(t, err=false) {
   status.hidden = false; status.textContent = t;
   status.classList.toggle('err', err);
@@ -63,7 +60,6 @@ async function convertFiles(list) {
       results.innerHTML += `<div class="res err"><b>${f.name}</b> — сеть: ${e}</div>`;
     }
     showStatus(`Конвертация: ${done}/${files.length} …`);
-    setStep(done >= files.length ? 3 : 2);
   }
   showStatus(`Готово: ${done}/${files.length}. Откройте через Файл → Открыть проект.`);
   bindPresetButtons();
@@ -99,7 +95,6 @@ file.addEventListener('change', () => convertFiles(file.files));
 ['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.add('over');}));
 ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.remove('over');}));
 drop.addEventListener('drop', e => convertFiles(e.dataTransfer.files));
-sel.addEventListener('change', () => setStep(1));
 
 async function loadHist() {
   const j = await (await fetch('/api/history')).json();
