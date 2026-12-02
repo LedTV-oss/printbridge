@@ -362,9 +362,12 @@ async function pvPreviewInline(file) {
   const loader = document.getElementById('pv-loader');
   const fill = document.getElementById('pv-loader-fill');
   const txt = document.getElementById('pv-loader-txt');
-  if (!pvEnsureInline()) return;
   box.hidden = false;
   title.textContent = 'Превью: ' + file.name;
+  if (!pvEnsureInline()) {
+    stats.textContent = '3D-движок не загрузился (обновите страницу через Ctrl+F5)';
+    return;
+  }
   stats.textContent = '';
   const setProgress = (pct, label) => {
     if (loader) loader.hidden = false;
