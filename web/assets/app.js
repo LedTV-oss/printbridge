@@ -36,7 +36,7 @@ async function convertFiles(list) {
   const files = [...list].filter(f => /\.3mf$/i.test(f.name));
   if (!files.length) { showStatus('Нужны файлы .3mf', true); return; }
   drop.classList.add('mini');  // свернуть дропзону в полоску после загрузки
-  setStep(2); results.innerHTML = '';
+  results.innerHTML = '';
   pvPreviewInline(files[0]);  // превью исходника — сразу, не дожидаясь конвертации
   showStatus(`Конвертация: 0/${files.length} …`);
   let done = 0;
