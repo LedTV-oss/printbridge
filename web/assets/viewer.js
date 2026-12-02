@@ -326,6 +326,14 @@ function pvShow(title, pv) {
 }
 async function pvOpen(url, title) {
   try {
+    if (!pvEnsureModal()) { alert('3D-движок не загрузился (нет three.min.js)'); return; }
+    document.getElementById('pv-title').textContent = title || '3D-превью';
+    document.getElementById('pv-stats').textContent = 'Загрузка модели…';
+    document.getElementById('pv-note').textContent = '';
+    document.getElementById('pv-overlay').hidden = false;
+    document.getElementById('pv-box').hidden = false;
+    pvResizeView(PV_MODAL);
+    pvKick();
     const r = await fetch(url);
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || r.status);
@@ -350,21 +358,45 @@ async function pvPreviewInline(file) {
   const box = document.getElementById('pv-inline-box');
   const title = document.getElementById('pv-inline-title');
   const stats = document.getElementById('pv-inline-stats');
+  const loader = document.getElementById('pv-loader');
+  const fill = document.getElementById('pv-loader-fill');
+  const txt = document.getElementById('pv-loader-txt');
   if (!pvEnsureInline()) return;
   box.hidden = false;
-  title.textContent = 'Загрузка превью: ' + file.name + ' …';
+  title.textContent = 'Превью: ' + file.name;
   stats.textContent = '';
+  const setProgress = (pct, label) => {
+    if (loader) loader.hidden = false;
+    if (fill) fill.style.width = Math.max(2, Math.min(100, pct)) + '%';
+    if (txt) txt.textContent = label;
+  };
   try {
+    setProgress(4, 'Загрузка файла…');
     const fd = new FormData();
     fd.append('file', file);
-    const r = await fetch('/api/preview-upload', {method: 'POST', body: fd});
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || r.status);
+    const j = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/preview-upload');
+      xhr.responseType = 'json';
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable) setProgress(4 + 56 * e.loaded / e.total,
+          `Загрузка файла… ${(e.loaded / 1048576).toFixed(1)} / ${(e.total / 1048576).toFixed(1)} МБ`);
+      };
+      xhr.onload = () => (xhr.status === 200 && xhr.response)
+        ? resolve(xhr.response) : reject(new Error('HTTP ' + xhr.status));
+      xhr.onerror = () => reject(new Error('сеть'));
+      xhr.send(fd);
+    });
+    if (!j.ok) throw new Error(j.error || 'preview');
     if (!j.plates || !j.plates.length) throw new Error('нет геометрии');
-    title.textContent = file.name;
+    setProgress(72, 'Разбор геометрии…');
+    await new Promise(r => setTimeout(r, 30));  // дать лоадеру отрисоваться
     PV_INLINE.previewUrl = null; PV_INLINE.file = file;
+    setProgress(88, 'Построение 3D…');
     pvDraw(PV_INLINE, j);
+    setProgress(100, 'Готово');
+    if (loader) loader.hidden = true;
   } catch (e) {
-    title.textContent = 'Превью недоступно: ' + e.message;
+    setProgress(100, 'Превью недоступно: ' + e.message);
   }
 }

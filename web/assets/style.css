@@ -176,4 +176,11 @@ h4{margin:20px 0 8px}
   background:var(--acc-dim);box-shadow:inset 0 0 10px rgba(34,211,238,.15)}
 .pv-plates{display:contents}
 #pv-stats,.pv-stats{font-family:var(--mono);font-size:12.5px}
+/* upload loader */
+#pv-loader{margin:6px 0 12px}
+.ld-bar{height:8px;border-radius:99px;background:rgba(12,19,32,.9);border:1px solid var(--line-soft);overflow:hidden}
+.ld-bar i{display:block;height:100%;width:2%;border-radius:99px;
+  background:linear-gradient(90deg,var(--acc),var(--lime));
+  box-shadow:0 0 12px rgba(34,211,238,.8);transition:width .18s ease-out}
+#pv-loader-txt{margin:6px 0 0;font-family:var(--mono);font-size:12.5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
