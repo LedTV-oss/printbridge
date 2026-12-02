@@ -177,6 +177,7 @@ h4{margin:20px 0 8px}
 #pv-stats,.pv-stats{font-family:var(--mono);font-size:12.5px}
 /* upload loader */
 #pv-loader{margin:6px 0 12px}
+#pv-loader-m{margin:0 0 10px}
 .ld-bar{height:8px;border-radius:99px;background:rgba(12,19,32,.9);border:1px solid var(--line-soft);overflow:hidden}
 .ld-bar i{display:block;height:100%;width:2%;border-radius:99px;
   background:linear-gradient(90deg,var(--acc),var(--lime));

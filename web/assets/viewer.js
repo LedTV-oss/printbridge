@@ -207,11 +207,21 @@ async function pvRenderPlate(view, idx, resetCam) {
   const seq = (view.plateSeq = (view.plateSeq || 0) + 1);
   [...view.plateBar.children].forEach((b, i) => b.classList.toggle('on', i === view.plate));
   let plate = null;
+  const LD = view.loader || null;
+  const ldShow = (pct, label) => {
+    if (LD && LD.box) {
+      LD.box.hidden = false;
+      if (LD.fill) LD.fill.style.width = Math.max(2, Math.min(100, pct)) + '%';
+      if (LD.txt) LD.txt.textContent = label;
+    } else if (view.statsEl) view.statsEl.textContent = label;
+  };
+  const ldHide = () => { if (LD && LD.box) LD.box.hidden = true; };
   try {
-    if (view.statsEl) view.statsEl.textContent = 'Загрузка плиты…';
+    ldShow(6, 'Загрузка плиты…');
     plate = await pvEnsurePlate(view, view.plate);
     if (seq !== view.plateSeq) return;  // newer tab click won
-    if (view.statsEl) view.statsEl.textContent = 'Построение…';
+    ldShow(60, 'Построение 3D…');
+    await new Promise(r => setTimeout(r, 20));  // дать лоадеру отрисоваться
     pvClearMeshes(view);
     plate.objects.forEach(o => {
       const mesh = pvMeshFromObject(o, pv.palette, view.wire);
@@ -219,9 +229,11 @@ async function pvRenderPlate(view, idx, resetCam) {
       view.meshes.push(mesh);
     });
   } catch (e) {
+    ldHide();
     if (view.statsEl) view.statsEl.textContent = 'Превью: ' + e.message;
     return;
   }
+  ldHide();
   const bb = new THREE.Box3();
   view.meshes.forEach(m => bb.expandByObject(m));
   const bc = bb.getCenter(new THREE.Vector3()), bs = bb.getSize(new THREE.Vector3());
@@ -302,6 +314,11 @@ function pvEnsureModal() {
   PV_MODAL = pvMakeView(document.getElementById('pv-canvas'),
     document.getElementById('pv-box'), 0.72);
   PV_MODAL.statsEl = document.getElementById('pv-stats');
+  PV_MODAL.loader = {
+    box: document.getElementById('pv-loader-m'),
+    fill: document.getElementById('pv-loader-m-fill'),
+    txt: document.getElementById('pv-loader-m-txt'),
+  };
   window.addEventListener('resize', pvResizeAll);
   document.getElementById('pv-close').onclick = pvHide;
   document.getElementById('pv-overlay').addEventListener('click', e => {
@@ -352,6 +369,11 @@ function pvEnsureInline() {
   PV_INLINE = pvMakeView(document.getElementById('pv-inline-canvas'),
     document.getElementById('pv-inline-box'), 0.62);
   PV_INLINE.statsEl = document.getElementById('pv-inline-stats');
+  PV_INLINE.loader = {
+    box: document.getElementById('pv-loader'),
+    fill: document.getElementById('pv-loader-fill'),
+    txt: document.getElementById('pv-loader-txt'),
+  };
   window.addEventListener('resize', pvResizeAll);
   return true;
 }
