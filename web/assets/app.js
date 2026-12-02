@@ -11,12 +11,14 @@ fetch('/api/printers').then(r => r.json()).then(d => {
 });
 fetch('/api/auth/me').then(r => r.json()).then(j => {
   if (j.user) {
+    loggedIn = true;
     $('me').textContent = j.user.email + (j.user.pro ? ' PRO' : '');
     loadHist();
   } else {
     $('me').innerHTML = '<a href="/account">Войти</a>';
   }
 });
+let loggedIn = false;
 
 function setStep(n) {
   [1,2,3].forEach(i => $('s'+i).classList.toggle('on', i <= n));
@@ -27,7 +29,8 @@ function showStatus(t, err=false) {
 }
 async function convertOne(f) {
   const fd = new FormData(); fd.append('file', f);
-  const sp = $('use-spools').checked ? '&use_spools=1' : '';
+  // катушки — только для залогиненных (иначе сервер вернёт 401)
+  const sp = ($('use-spools').checked && loggedIn) ? '&use_spools=1' : '';
   const r = await fetch('/api/convert?printer=' + encodeURIComponent(sel.value) + sp,
     {method:'POST', body:fd});
   return {file: f.name, ...(await r.json())};
@@ -35,6 +38,7 @@ async function convertOne(f) {
 async function convertFiles(list) {
   const files = [...list].filter(f => /\.3mf$/i.test(f.name));
   if (!files.length) { showStatus('Нужны файлы .3mf', true); return; }
+  drop.classList.add('mini');  // свернуть дропзону в полоску после загрузки
   setStep(2); results.innerHTML = '';
   pvPreviewInline(files[0]);  // превью исходника — сразу, не дожидаясь конвертации
   showStatus(`Конвертация: 0/${files.length} …`);
