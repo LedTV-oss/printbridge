@@ -46,6 +46,8 @@ SESSION_DAYS = 30
 TTL = 3600  # anonymous in-memory results
 
 STORE: dict[str, dict] = {}
+PV_CACHE: dict[tuple, dict] = {}  # (source_token, plate) -> preview response
+PV_MAX = 12  # ~12 plates x ~13MB worst case; LRU-evicted
 LOCK = threading.Lock()
 DB_LOCK = threading.Lock()
 
@@ -130,6 +132,10 @@ def _gc():
     with LOCK:
         for k in [k for k, v in STORE.items() if now - v["ts"] > TTL]:
             del STORE[k]
+        for k in [k for k, v in PV_CACHE.items() if now - v["ts"] > TTL]:
+            del PV_CACHE[k]
+        while len(PV_CACHE) > PV_MAX:
+            PV_CACHE.pop(next(iter(PV_CACHE)))
 
 
 def parse_upload(handler, limit: int) -> tuple[str, bytes] | tuple[None, None]:
@@ -360,8 +366,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(403, {"ok": False, "error": "login_required"})
         try:
             plate = int((qs.get("plate") or ["0"])[0])
+            with LOCK:
+                hit = PV_CACHE.get((tok, plate))
+                if hit and time.time() - hit["ts"] <= TTL:
+                    del PV_CACHE[(tok, plate)]
+                    PV_CACHE[(tok, plate)] = hit  # mark recent
+                    body = json.dumps({"ok": True, "name": item["name"], **hit["pv"]}).encode()
+                    return self._send(200, body, "application/json; charset=utf-8")
             pv = parse_3mf_preview(item["data"], binary=True,
                                    geometry_plates=[plate])
+            with LOCK:
+                PV_CACHE[(tok, plate)] = {"ts": time.time(), "pv": pv}
         except Exception:
             return self._json(422, {"ok": False, "error": "preview_failed"})
         body = json.dumps({"ok": True, "name": item["name"], **pv}).encode()
@@ -551,10 +566,21 @@ class Handler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         try:
             plate = int((qs.get("plate") or ["0"])[0])
+            up_tok = "up" + _tok(data)
+            with LOCK:
+                hit = PV_CACHE.get((up_tok, plate))
+                if hit and time.time() - hit["ts"] <= TTL:
+                    del PV_CACHE[(up_tok, plate)]
+                    PV_CACHE[(up_tok, plate)] = hit
+                    STORE[up_tok] = {"data": data, "name": _name, "ts": time.time()}
+                    return self._json(200, {"ok": True, "preview_token": up_tok, **hit["pv"]})
             pv = parse_3mf_preview(data, binary=True, geometry_plates=[plate])
+            with LOCK:
+                STORE[up_tok] = {"data": data, "name": _name, "ts": time.time()}
+                PV_CACHE[(up_tok, plate)] = {"ts": time.time(), "pv": pv}
         except Exception:
             return self._json(422, {"ok": False, "error": "preview_failed"})
-        return self._json(200, {"ok": True, **pv})
+        return self._json(200, {"ok": True, "preview_token": up_tok, **pv})
 
     def _convert(self, qs):
         u = self._user()

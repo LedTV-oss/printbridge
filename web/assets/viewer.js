@@ -392,7 +392,8 @@ async function pvPreviewInline(file) {
     if (!j.plates || !j.plates.length) throw new Error('нет геометрии');
     setProgress(72, 'Разбор геометрии…');
     await new Promise(r => setTimeout(r, 30));  // дать лоадеру отрисоваться
-    PV_INLINE.previewUrl = null; PV_INLINE.file = file;
+    PV_INLINE.previewUrl = j.preview_token ? ('/api/preview/' + j.preview_token) : null;
+    PV_INLINE.file = PV_INLINE.previewUrl ? null : file;
     setProgress(88, 'Построение 3D…');
     pvDraw(PV_INLINE, j);
     setProgress(100, 'Готово');

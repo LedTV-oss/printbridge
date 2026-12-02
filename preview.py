@@ -26,12 +26,15 @@ MAX_TRIS = 200000
 
 
 def _mat4(t: str) -> np.ndarray:
-    """3MF 3x4 row-major: 9 rotation/scale values, then tx ty tz."""
+    """3MF 3x4 stored row-major, but Bambu writes it for the row-vector
+    convention (v' = v*M); for column-vector math we transpose the 3x3.
+    Verified: without transpose the goat plate renders head-down, with
+    transpose it matches the embedded plate thumbnails (nose up)."""
     v = [float(x) for x in t.split()]
     if len(v) != 12:
         return np.eye(4)
     m = np.eye(4)
-    m[:3, :3] = np.array(v[:9], dtype=np.float64).reshape(3, 3)
+    m[:3, :3] = np.array(v[:9], dtype=np.float64).reshape(3, 3).T
     m[:3, 3] = v[9:12]
     return m
 

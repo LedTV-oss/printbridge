@@ -95,6 +95,27 @@ class TestConvert(unittest.TestCase):
         self.assertTrue(found)
         self.assertIn("maps_normalized", [x["code"] for x in rep["notices"]])
 
+    def test_orientation_goat_nose_up(self):
+        """Plate 'goat' (obj 21, rotated item matrix): pink nose must sit
+        above the model mean, matching the embedded plate thumbnail."""
+        from preview import parse_3mf_preview
+        with open("/home/alexey/Загрузки/FUZZY SKIN Masterskaya Lumi - articulated goat (2 versions) от 21..3mf", "rb") as f:
+            gsrc = f.read()
+        pv = parse_3mf_preview(gsrc, geometry_plates=[1])
+        plate = pv["plates"][1]
+        self.assertTrue(plate["loaded"])
+        allz, nosez = [], []
+        for o in plate["objects"]:
+            for (x, y, z), (r, g, b) in zip(o["positions"], o["colors"]):
+                allz.append(z)
+                if abs(r - 0.961) < 0.02 and abs(g - 0.353) < 0.02 and abs(b - 0.455) < 0.02:
+                    nosez.append(z)
+        self.assertTrue(nosez, "no pink nose verts found")
+        mean_all = sum(allz) / len(allz)
+        mean_nose = sum(nosez) / len(nosez)
+        self.assertGreater(mean_nose, mean_all,
+                           f"nose z {mean_nose:.1f} not above mean {mean_all:.1f}: upside down")
+
     def test_paint_trim_keeps_used(self):
         """Painted models: keep exactly the painted colors, indices stay valid."""
         from converter import _decode_paint_state, _paint_used_indices
