@@ -162,7 +162,7 @@ h4{margin:20px 0 8px}
 .pv-head b{font-size:15px}
 .pv-head b,.pv-head .pv-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pv-canvas canvas,#pv-inline-canvas canvas{display:block;border-radius:var(--r-m);max-width:100%;
-  border:1px solid var(--line-soft)}
+  min-height:480px;border:1px solid var(--line-soft)}
 #pv-inline-box{margin-top:16px;background:var(--card);border:1px solid var(--line-soft);
   border-radius:var(--r-l);padding:14px}
 #pv-inline-box[hidden]{display:none}

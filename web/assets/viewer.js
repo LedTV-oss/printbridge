@@ -300,7 +300,7 @@ function pvEnsureModal() {
   if (PV_MODAL) return true;
   if (typeof THREE === 'undefined') return false;
   PV_MODAL = pvMakeView(document.getElementById('pv-canvas'),
-    document.getElementById('pv-box'), 0.62);
+    document.getElementById('pv-box'), 0.72);
   PV_MODAL.statsEl = document.getElementById('pv-stats');
   window.addEventListener('resize', pvResizeAll);
   document.getElementById('pv-close').onclick = pvHide;
@@ -350,7 +350,7 @@ function pvEnsureInline() {
   if (PV_INLINE) return true;
   if (typeof THREE === 'undefined') return false;
   PV_INLINE = pvMakeView(document.getElementById('pv-inline-canvas'),
-    document.getElementById('pv-inline-box'), 0.5);
+    document.getElementById('pv-inline-box'), 0.62);
   PV_INLINE.statsEl = document.getElementById('pv-inline-stats');
   window.addEventListener('resize', pvResizeAll);
   return true;
