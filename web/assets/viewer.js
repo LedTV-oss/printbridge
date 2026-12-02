@@ -262,7 +262,7 @@ function pvSetView(view, name) {
   let tx = cx, ty = cy, tz = R * 0.12, dist = R * 1.1;
   if (view.model && view.model.r > R * 0.12) {
     tx = view.model.cx; ty = view.model.cy; tz = view.model.cz;
-    dist = Math.max(view.model.r * 2.6, R * 0.7);
+    dist = Math.max(view.model.r * 1.9, R * 0.55);
   }
   const V = {
     iso: [tx + dist * 0.62, ty - dist * 0.78, tz + dist * 0.55],
