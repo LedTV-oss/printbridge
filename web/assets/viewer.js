@@ -206,9 +206,10 @@ async function pvRenderPlate(view, idx, resetCam) {
   view.plate = Math.max(0, Math.min(idx, pv.plates.length - 1));
   const seq = (view.plateSeq = (view.plateSeq || 0) + 1);
   [...view.plateBar.children].forEach((b, i) => b.classList.toggle('on', i === view.plate));
+  let plate = null;
   try {
     if (view.statsEl) view.statsEl.textContent = 'Загрузка плиты…';
-    const plate = await pvEnsurePlate(view, view.plate);
+    plate = await pvEnsurePlate(view, view.plate);
     if (seq !== view.plateSeq) return;  // newer tab click won
     if (view.statsEl) view.statsEl.textContent = 'Построение…';
     pvClearMeshes(view);
