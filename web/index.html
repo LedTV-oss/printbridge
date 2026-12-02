@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintBridge — конвертер 3MF для Flashforge</title>
+<meta name="description" content="Конвертация 3MF-проектов MakerWorld и Printables для принтеров Flashforge. Слои, инфилл, поддержки и цвета автора — под ваш профиль.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="/"><span class="logo">◈</span> PrintBridge</a>
+  <nav><a href="/app" class="btn">Конвертировать</a><a href="/account">Аккаунт</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>3MF с MakerWorld и Printables — для вашего Flashforge</h1>
+      <p class="lead">Загрузите .3mf, выберите принтер — получите проект под официальным профилем вашего принтера: инфилл, поддержки, температуры и цвета автора сохраняются. Открывается в OrcaSlicer и Flash Studio.</p>
+      <div class="cta-row"><a class="btn big" href="/app">Конвертировать файл</a><span class="hint">Ничего устанавливать не нужно · до 100 МБ</span></div>
+      <div class="printers" id="printers"></div>
+    </div>
+  </section>
+  <section id="how" class="cards">
+    <div class="card"><h3>01 · Скачайте .3mf</h3><p>На MakerWorld — именно <b>print profile</b>, а не model file: только в профиле лежат настройки автора. На Printables — кнопка <b>Download</b>.</p></div>
+    <div class="card"><h3>02 · Выберите принтер и загрузите</h3><p>Сначала принтер, потом файл — чтобы не конвертировать под чужую машину.</p></div>
+    <div class="card"><h3>03 · Откройте как ПРОЕКТ</h3><p>В уже открытом слайсере: <b>Файл → Открыть проект</b>. Если перетащить файл на стол — слайсер импортирует только геометрию и проигнорирует настройки.</p></div>
+  </section>
+  <section id="kept" class="split">
+    <div><h2>Что сохраняется</h2><ul class="yes">
+      <li>Высота слоя, инфилл (% и рисунок), стенки</li><li>Верхние/нижние слои, шов</li><li>Поддержки: тип, угол, нарисованные вручную</li><li>Температуры (с clamp под ваш хотенд)</li><li>Цвета, покраска зон, назначение филаментов</li></ul></div>
+    <div><h2>Что заменяется и отбрасывается</h2><ul class="no">
+      <li>Заменяется: модель принтера, стартовый/финишный G-code, область печати, диаметры сопла — из официального профиля</li>
+      <li>Отбрасывается: скорости и ускорения (настроены под чужую кинематику — на вашем дадут звон и артефакты)</li>
+      <li>Отбрасывается: Bambu-железо (AMS, камера), служебные метаданные</li></ul></div>
+  </section>
+  <section class="multi"><h2>Мультицвет</h2>
+    <p>Цвета модели и покраска зон сохраняются, неиспользуемые слоты филамента вычищаются. AD5X — 4 слота IFS, Creator 5/5 Pro — 4 независимых экструдера. Остался один цвет — башня очистки отключается сама.</p></section>
+</main>
+<footer><div class="wrap">PrintBridge · локальный сервис конвертации 3MF · файл никуда не отправляется</div></footer>
+<script>
+fetch('/api/printers').then(r=>r.json()).then(d=>{
+  document.getElementById('printers').innerHTML =
+    d.printers.map(p=>`<a class="chip" href="/app?printer=${p.id}">${p.name}</a>`).join('');
+});
+</script>
+</body>
+</html>

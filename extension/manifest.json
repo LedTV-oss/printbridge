@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "PrintBridge — 3MF auto-convert for Flashforge",
+  "version": "0.2.0",
+  "description": "Auto-converts downloaded MakerWorld/Printables .3mf projects for your Flashforge via a local PrintBridge server.",
+  "permissions": ["downloads", "storage", "notifications"],
+  "host_permissions": [
+    "https://makerworld.com/*",
+    "https://www.printables.com/*",
+    "https://www.crealitycloud.com/*",
+    "https://www.makeronline.com/*",
+    "https://space.snapmaker.com/*",
+    "https://*.meshy.ai/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "48": "icon48.png", "128": "icon128.png" }
+}

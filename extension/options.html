@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>PrintBridge — настройки</title>
+<style>body{font:15px system-ui;max-width:560px;margin:30px auto;padding:0 16px;background:#0d1117;color:#e6edf3}
+label{display:block;margin:14px 0 4px;font-weight:600}input,select{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #2b3440;background:#161b22;color:#e6edf3}
+.row{display:flex;gap:10px;align-items:center;margin-top:16px}button{padding:10px 22px;border-radius:8px;border:0;font-weight:700;cursor:pointer;background:#22d3ee}
+#ok{color:#3fb950}</style></head><body>
+<h1>PrintBridge — авто-конвертация</h1>
+<label><input type="checkbox" id="enabled" style="width:auto"> Включено</label>
+<label>Сервер</label><input id="server" placeholder="http://127.0.0.1:8099">
+<label>Принтер</label><select id="printer">
+<option value="ad5x">Flashforge AD5X</option><option value="ad5m">Adventurer 5M</option>
+<option value="ad5m_pro">Adventurer 5M Pro</option><option value="creator5">Creator 5</option>
+<option value="creator5_pro">Creator 5 Pro</option></select>
+<label>API-токен (страница /account на сервере)</label><input id="token" type="password">
+<div class="row"><button id="save">Сохранить</button><span id="ok" hidden>Сохранено ✓</span></div>
+<p>Как это работает: скачали .3mf с MakerWorld/Printables/Creality Cloud/makeronline/Snapmaker/Meshy —
+расширение отправит его на ваш сервер и положит рядом конвертированный файл.
+В Firefox при проблемах откройте вручную: <span id="srv"></span>/app</p>
+<script src="options.js"></script></body></html>

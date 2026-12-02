@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конвертер — PrintBridge</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="/"><span class="logo">◈</span> PrintBridge</a>
+  <nav><span id="me" class="muted"></span><a href="/account">Аккаунт</a><a href="/">О сервисе</a></nav>
+</div></header>
+<main class="wrap narrow">
+  <h1>Конвертация .3mf</h1>
+  <ol class="steps"><li class="on" id="s1">Принтер</li><li id="s2">Файл</li><li id="s3">Скачать</li></ol>
+  <label class="lbl">Ваш принтер</label>
+  <select id="printer" class="sel"></select>
+  <label class="check"><input type="checkbox" id="use-spools"> Конвертировать с моими катушками <span class="muted">(слоты из Аккаунта)</span></label>
+  <div id="drop" class="drop">
+    <p><b>Перетащите .3mf сюда</b> (можно несколько) или <label class="link">выберите файлы<input type="file" id="file" accept=".3mf" multiple hidden></label></p>
+    <p class="muted">Bambu Studio / OrcaSlicer / PrusaSlicer проекты · Free до 100 МБ, Pro до 300 МБ</p>
+  </div>
+  <div id="pv-inline-box" hidden>
+    <div class="pv-head"><b id="pv-inline-title">Модель</b></div>
+    <div id="pv-inline-canvas"></div>
+    <p class="muted" id="pv-inline-stats"></p>
+  </div>
+  <div id="status" class="status" hidden></div>
+  <div id="results"></div>
+  <p class="muted">Откройте результат через <b>Файл → Открыть проект</b> в OrcaSlicer или Flash Studio с выбранным принтером.</p>
+  <div id="hist-sec" hidden><h3>Недавние</h3><div id="hist"></div></div>
+</main>
+<div id="pv-overlay" hidden><div id="pv-box" hidden>
+  <div class="pv-head"><b id="pv-title">3D-превью</b><button id="pv-close" class="x">✕</button></div>
+  <div id="pv-canvas"></div>
+  <p class="muted" id="pv-stats"></p>
+  <p class="muted" id="pv-note"></p>
+</div></div>
+<script src="/assets/three.min.js"></script>
+<script src="/assets/OrbitControls.js"></script>
+<script src="/assets/viewer.js?v=9"></script>
+<script src="/assets/app.js?v=6"></script>
+</body>
+</html>

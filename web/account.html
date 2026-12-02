@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аккаунт — PrintBridge</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="/"><span class="logo">◈</span> PrintBridge</a>
+  <nav><a href="/app">Конвертер</a><a href="/" >О сервисе</a></nav>
+</div></header>
+<main class="wrap narrow">
+  <h1>Аккаунт</h1>
+  <div id="auth" class="card">
+    <div id="loginbox">
+      <h3>Вход / регистрация</h3>
+      <input id="email" class="inp" type="email" placeholder="email" autocomplete="username">
+      <input id="pw" class="inp" type="password" placeholder="пароль (мин. 8)" autocomplete="current-password">
+      <div class="row"><button class="btn" id="b-login">Войти</button>
+      <button class="btn ghost" id="b-reg">Зарегистрироваться</button></div>
+      <p id="auth-err" class="err" hidden></p>
+    </div>
+    <div id="mebox" hidden>
+      <h3 id="me-email"></h3>
+      <p class="muted" id="me-quota"></p>
+      <div class="row"><button class="btn ghost" id="b-logout">Выйти</button></div>
+      <h4>API-токен <span class="muted">(для расширения и скриптов)</span></h4>
+      <p><code id="token" class="tok"></code></p>
+      <div class="row"><button class="btn ghost" id="b-token">Показать</button>
+      <button class="btn ghost" id="b-regen">Перевыпустить</button></div>
+    </div>
+  </div>
+  <div id="spools-sec" class="card" hidden>
+    <h3>Мои катушки</h3>
+    <div id="spools"></div>
+    <div class="row wrap2">
+      <input id="sp-name" class="inp" placeholder="Название (PLA чёрный)">
+      <select id="sp-mat" class="inp"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>PLA-CF</option><option>PETG-CF</option></select>
+      <input id="sp-col" type="color" value="#ff0000" title="Цвет">
+      <input id="sp-g" class="inp sm" type="number" placeholder="г" min="0">
+      <button class="btn" id="b-sp-add">+</button>
+    </div>
+    <h4>Слоты принтера</h4>
+    <select id="slot-printer" class="sel"></select>
+    <div id="slots"></div>
+  </div>
+  <div id="hist-sec" class="card" hidden>
+    <h3>История конвертаций</h3>
+    <div id="hist"></div>
+  </div>
+</main>
+<div id="pv-overlay" hidden><div id="pv-box" hidden>
+  <div class="pv-head"><b id="pv-title">3D-превью</b><button id="pv-close" class="x">✕</button></div>
+  <div id="pv-canvas"></div>
+  <p class="muted" id="pv-stats"></p>
+  <p class="muted" id="pv-note"></p>
+</div></div>
+<script src="/assets/three.min.js"></script>
+<script src="/assets/OrbitControls.js"></script>
+<script src="/assets/viewer.js?v=9"></script>
+<script src="/assets/account.js?v=6"></script>
+</body>
+</html>
